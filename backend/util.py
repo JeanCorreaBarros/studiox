@@ -126,6 +126,10 @@ def tool_env():
     ff = _find_exe("ffmpeg")
     if ff:
         env["PATH"] = os.path.dirname(ff) + os.pathsep + env.get("PATH", "")
+        env["HYPERFRAMES_FFMPEG_PATH"] = ff
+    fp = _find_exe("ffprobe")
+    if fp:
+        env["HYPERFRAMES_FFPROBE_PATH"] = fp
     if os.environ.get("STUDIOX_NODE"):
         env["ELECTRON_RUN_AS_NODE"] = "1"   # la app de escritorio usa Electron como Node
     env["HYPERFRAMES_NO_UPDATE_CHECK"] = "1"

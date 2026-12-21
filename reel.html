@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudioX · Reel musical</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/core.js"></script>
+<script>VL.requireLogin();</script>
+</head>
+<body class="nle-page">
+<script>VL.shell('reel', { compact:true });</script>
+<div class="nle">
+  <header class="nle-top">
+    <input class="pname" id="pname" value="Mi reel musical" title="Nombre del proyecto">
+    <span class="meta" id="meta">9:16 · 30 fps</span>
+    <div class="spacer"></div>
+    <button class="btn ghost sm" id="newBtn" title="Empezar un reel nuevo"><i data-lucide="plus"></i> Nuevo</button>
+    <select id="format" title="Formato"></select>
+    <select id="quality" title="Calidad de exportación"><option value="rapida">Rápida</option><option value="alta" selected>Alta</option><option value="maxima">Máxima</option></select>
+    <button class="btn pri" id="exportBtn"><i data-lucide="download"></i> Exportar</button>
+  </header>
+
+  <div class="nle-mid">
+    <div class="nle-view">
+      <div class="nle-screen" id="screen">
+        <div class="nle-empty" id="empty">
+          <div class="big"><i data-lucide="mic-vocal"></i> Sube tu video cantando</div>
+          <div>Whisper escucha tu voz y escribe la letra sincronizada. Luego edita cortes, zooms, efectos y subtítulos.</div>
+          <div class="drop" id="bigDrop" style="width:min(420px,90%);margin-top:10px"><i data-lucide="upload"></i><b>Arrastra tu video aquí</b>o haz clic para elegirlo (MP4, MOV…)</div>
+        </div>
+      </div>
+      <div class="nle-trans">
+        <button class="tbtn" id="bStart" title="Ir al inicio"><i data-lucide="skip-back"></i></button>
+        <button class="tbtn" id="bBack" title="Atrás 5 s"><i data-lucide="rewind"></i></button>
+        <button class="tbtn play" id="bPlay" title="Reproducir / pausa (Espacio)"><i data-lucide="play"></i></button>
+        <button class="tbtn" id="bFwd" title="Adelante 5 s"><i data-lucide="fast-forward"></i></button>
+        <button class="tbtn" id="bEnd" title="Ir al final"><i data-lucide="skip-forward"></i></button>
+        <span class="tc" id="tc">00:00:00:00</span>
+        <span class="muted" id="tdur" style="font-size:12px">/ 00:00:00:00</span>
+        <div style="flex:1"></div>
+        <span class="muted" id="buildState" style="font-size:12px"></span>
+      </div>
+    </div>
+
+    <aside class="nle-panel">
+      <div class="nle-panel-h"><span id="panelTitle">Medios</span><span class="muted" id="panelInfo"></span></div>
+      <div class="nle-panel-b">
+        <!-- MEDIOS -->
+        <div class="pane on" id="pane-media">
+          <div class="drop" id="drop"><i data-lucide="upload"></i><b>Subir video</b>Arrastra o haz clic · tu video cantando o hablando</div>
+          <label class="chk"><input type="checkbox" id="autoSubs" checked> Generar subtítulos automáticos al subir (Whisper)</label>
+          <div id="jobs"></div>
+          <div id="videoInfo" class="hint"></div>
+          <p class="hint">Los ajustes de Whisper (precisión, idioma, canción o habla) están en <b>Subtítulos</b>.</p>
+        </div>
+
+        <!-- GUÍA -->
+        <div class="pane" id="pane-guide">
+          <div class="subcard"><h4><i data-lucide="compass"></i> Reel de guía</h4>
+            <div class="muted" style="font-size:12px">Sube 1 a 6 reels o TikToks que te gusten. StudioX mide sus cortes, ritmo, colores, brillo y velocidad de voz, y te dice cómo lograr algo parecido. Con un clic aplica ese estilo a tu reel.</div></div>
+          <div class="drop" id="guideDrop"><i data-lucide="upload"></i><b>Subir reels de guía</b>Arrastra varios a la vez o haz clic</div>
+          <div id="guideJobs"></div>
+          <div id="guideCards"></div>
+          <div id="guideAdvice"></div>
+          <p class="hint">Los reels de guía solo sirven de inspiración: no se copia su contenido.</p>
+        </div>
+
+        <!-- CORTES -->
+        <div class="pane" id="pane-cut">
+          <p class="hint" style="margin-top:0">Coloca el cabezal y pulsa <b>Dividir</b> (<kbd>S</kbd>). Selecciona un clip y pulsa <b>Eliminar</b> (<kbd>Supr</kbd>). Arrastra los bordes amarillos para recortar.</p>
+          <div class="row" style="margin:10px 0"><button class="btn grow" id="cSplit"><i data-lucide="scissors"></i> Dividir</button><button class="btn grow" id="cDel"><i data-lucide="trash-2"></i> Eliminar</button></div>
+          <label>Transición para todos los cortes</label>
+          <select id="transition"></select>
+          <div class="section-t">Cortes automáticos al ritmo</div>
+          <label>Un corte cada: <b id="autoCutV"></b></label><input type="range" id="autoCut" min="5" max="60" value="20">
+          <button class="btn sec" style="width:100%" id="autoCutBtn"><i data-lucide="audio-waveform"></i> Cortar al ritmo de la música</button>
+          <p class="hint">Pone cortes en los golpes de la música sin quitar nada del video. Cada corte usa la transición elegida.</p>
+          <button class="btn ghost" style="width:100%;margin-top:4px" id="cReset"><i data-lucide="rotate-ccw"></i> Quitar todos los cortes</button>
+          <div class="section-t">Partes del reel <span class="muted">(transición de cada corte)</span></div>
+          <div id="segList"></div>
+        </div>
+
+        <!-- SUBTÍTULOS -->
+        <div class="pane" id="pane-subs">
+          <div class="subcard"><h4><i data-lucide="captions"></i> Subtítulos automáticos</h4>
+            <div class="grid2">
+              <div><label>Tipo</label><select id="subMode"><option value="cancion">Canción (líneas cortas)</option><option value="habla">Habla (frases)</option></select></div>
+              <div><label>Idioma</label><select id="lang"><option value="es" selected>Español</option><option value="en">Inglés</option><option value="pt">Portugués</option><option value="">Detectar</option></select></div>
+            </div>
+            <label>Precisión</label><select id="model"><option value="base">Rápida (base)</option><option value="small" selected>Precisa (small)</option><option value="medium">Máxima (medium, lenta)</option></select>
+            <button class="btn pri" style="width:100%;margin-top:10px" id="autoSubsBtn"><i data-lucide="wand-sparkles"></i> Generar subtítulos automáticos</button>
+            <div id="subJobs"></div>
+          </div>
+          <div id="capPanel"></div>
+          <div class="section-t">Textos fijos</div>
+          <label>Título (arriba, todo el reel)</label><input type="text" id="hook" placeholder="Ej: Mi nueva canción">
+          <div class="grid2"><div><label>Tu usuario</label><input type="text" id="handle" placeholder="@tuusuario"></div><div><label>Color del título</label><input type="color" id="hookBg" value="#ff2d3d"></div></div>
+          <label class="chk"><input type="checkbox" id="progress"> Barra de progreso abajo</label>
+          <div class="section-t">Letra detectada <span class="muted" id="lineCount"></span></div>
+          <div class="row" style="margin-bottom:8px"><button class="btn sm" id="shiftM"><i data-lucide="minus"></i> 0.1 s</button><button class="btn sm" id="shiftP"><i data-lucide="plus"></i> 0.1 s</button><span class="muted" style="font-size:11px">mover toda la letra</span></div>
+          <div id="lineList"></div>
+          <div class="section-t">¿Whisper se equivocó?</div>
+          <p class="hint" style="margin-top:0">Pega tu letra correcta (una línea por renglón) y StudioX la acomoda en los tiempos de tu voz.</p>
+          <textarea id="myLyrics" style="min-height:110px" placeholder="Pega aquí la letra de tu canción..."></textarea>
+          <button class="btn sec" style="width:100%;margin-top:8px" id="alignBtn"><i data-lucide="wand-sparkles"></i> Usar mi letra (alinear con Whisper)</button>
+        </div>
+
+        <!-- EFECTOS (biblioteca) -->
+        <div class="pane" id="pane-fx"><div id="fxLib"></div></div>
+
+        <!-- AJUSTES DEL ELEMENTO SELECCIONADO -->
+        <div class="pane" id="pane-inspect"><div id="inspector"></div></div>
+
+        <!-- COLOR -->
+        <div class="pane" id="pane-color">
+          <p class="hint" style="margin-top:0">El look se aplica con FFmpeg al exportar. En la vista previa ves una aproximación.</p>
+          <div class="looks" id="looks"></div>
+        </div>
+
+        <!-- SONIDO -->
+        <div class="pane" id="pane-sound">
+          <div class="section-t" style="margin-top:0">Música de fondo (opcional)</div>
+          <div class="drop" id="musicDrop"><i data-lucide="music"></i><b>Subir música</b>MP3, WAV, M4A…</div>
+          <div class="row" style="margin-top:8px"><span class="muted grow" id="musicName" style="font-size:12px">Sin música · se usa solo el audio de tu video</span><button class="btn sm" id="musicClear">Quitar</button></div>
+          <label>Volumen de la música: <b id="musicVolV"></b></label><input type="range" id="musicVol" min="0" max="100" value="20">
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="nle-actions">
+    <span class="lbl"><i data-lucide="clapperboard"></i> Clip</span>
+    <button class="abtn" id="aSplit" title="Dividir en el cabezal (S)"><i data-lucide="scissors"></i> Dividir</button>
+    <button class="abtn warn" id="aDel" title="Eliminar lo seleccionado (Supr)"><i data-lucide="trash-2"></i> Eliminar</button>
+    <button class="abtn" id="aZoom" title="Añadir un zoom de golpe en el cabezal (Z)"><i data-lucide="zoom-in"></i> Zoom</button>
+    <button class="abtn" id="aFx" title="Abrir la biblioteca de efectos"><i data-lucide="sparkles"></i> Efectos</button>
+    <button class="abtn" id="aUndo" title="Deshacer (Ctrl+Z)"><i data-lucide="undo-2"></i> Deshacer</button>
+    <div class="zoom"><i data-lucide="zoom-in"></i><input type="range" id="zoom" min="4" max="240" value="40"><button class="abtn" id="aFit"><i data-lucide="maximize-2"></i> Ajustar</button></div>
+  </div>
+  <div class="nle-tl" id="tl"></div>
+  <nav class="nle-tools">
+    <button class="tool on" data-tool="media" data-title="Medios"><i data-lucide="film"></i> Medios</button>
+    <button class="tool" data-tool="guide" data-title="Reel de guía"><i data-lucide="compass"></i> Guía</button>
+    <button class="tool" data-tool="cut" data-title="Cortes y transiciones"><i data-lucide="scissors"></i> Cortes</button>
+    <button class="tool" data-tool="subs" data-title="Subtítulos"><i data-lucide="captions"></i> Subtítulos</button>
+    <button class="tool" data-tool="fx" data-title="Efectos"><i data-lucide="sparkles"></i> Efectos</button>
+    <button class="tool" data-tool="color" data-title="Color"><i data-lucide="palette"></i> Color</button>
+    <button class="tool" data-tool="sound" data-title="Sonido"><i data-lucide="volume-2"></i> Sonido</button>
+  </nav>
+</div>
+<script src="assets/editor.js"></script>
+<script src="assets/reel.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+==============================================
+  StudioX - crea videos para YouTube y redes
+==============================================
+
+CÓMO ABRIRLA
+  1. Doble clic en  iniciar.bat
+  2. Se abre el navegador en http://localhost:8790
+  3. Usuario: demo   Contraseña: demo
+     (el login es solo de demostración: no protege tus archivos)
+  Deja abierta la ventana negra mientras usas la app.
+
+ESTUDIOS (menú lateral)
+  🎵 Video Lyric       Canción + letra sincronizada (Espacio, Auto o ✨ Whisper).
+  📱 Video para redes  Guion → voz con IA → subtítulos estilo TikTok.
+  ✨ Video Animación   Sube reels virales de referencia: StudioX mide su ritmo,
+                       colores y voz y crea tu video con ese estilo.
+                       Guion → voz (o tu propia grabación) → vista previa → Exportar.
+  🎤 Reel musical      Sube tu video cantando: Whisper escribe la letra sola.
+                       Corta (S = dividir, Supr = borrar), transiciones, looks de color,
+                       estilos de letra → vista previa → Exportar en 9:16.
+
+ATAJOS DEL EDITOR
+  Espacio  reproducir/pausa     ← →  cuadro a cuadro
+  S        dividir clip          Supr  eliminar clip      Ctrl+Z  deshacer
+
+QUÉ NECESITA (iniciar.bat instala casi todo)
+  - Python 3, Node.js y FFmpeg (winget install Gyan.FFmpeg)
+  - La primera vez Whisper descarga su modelo (150-500 MB).
+  - Con poca memoria RAM los renders tardan más: cierra otros programas.
+
+CARPETAS
+  proyectos\   tus proyectos y videos exportados (carpeta renders de cada uno)
+  descargas\   archivos temporales (se limpian solos)
+
+IMPORTANTE
+  Usa solo música, videos e imágenes que tengas derecho a usar.
+  Los videos de referencia son solo una guía de estilo: StudioX no copia su contenido.

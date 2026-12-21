@@ -1,0 +1,54 @@
+name: Instaladores StudioX
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+          - os: macos-14          # Mac con Apple Silicon (M1, M2, M3…)
+            target: --mac --arm64
+          - os: macos-13          # Mac con Intel
+            target: --mac --x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Dependencias de Python
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+      - name: Motor HyperFrames
+        working-directory: motor
+        run: npm install --no-fund --no-audit
+      - name: Dependencias de la app
+        working-directory: desktop
+        run: npm install --no-fund --no-audit
+      - name: Construir instalador
+        working-directory: desktop
+        env:
+          PYTHON: python
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm run prepare-bin
+          npm run build-server
+          npx electron-builder ${{ matrix.target }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StudioX-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+          if-no-files-found: error

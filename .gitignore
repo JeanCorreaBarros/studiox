@@ -1,0 +1,20 @@
+# datos del usuario y archivos generados
+descargas/
+proyectos/
+# dependencias (se instalan con npm / pip)
+node_modules/
+motor/node_modules/
+desktop/node_modules/
+# compilaciones
+desktop/dist/
+desktop/build/server/
+desktop/build/bin/
+desktop/build/pyi-*/
+desktop/build/*.log
+__pycache__/
+*.pyc
+# sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+.env

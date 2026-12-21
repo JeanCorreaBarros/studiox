@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudioX · Video Animación</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/core.js"></script>
+<script>VL.requireLogin();</script>
+</head>
+<body class="nle-page">
+<script>VL.shell('anim', { compact:true });</script>
+<div class="nle">
+  <header class="nle-top">
+    <input class="pname" id="pname" value="Mi video animado" title="Nombre del proyecto">
+    <span class="meta" id="meta"></span>
+    <div class="spacer"></div>
+    <button class="btn ghost sm" id="newBtn" title="Empezar un video nuevo"><i data-lucide="plus"></i> Nuevo</button>
+    <select id="format" title="Formato"></select>
+    <select id="quality" title="Calidad de exportación"><option value="rapida">Rápida</option><option value="alta" selected>Alta</option><option value="maxima">Máxima</option></select>
+    <button class="btn pri" id="exportBtn"><i data-lucide="download"></i> Exportar</button>
+  </header>
+
+  <div class="nle-mid">
+    <div class="nle-view">
+      <div class="nle-screen" id="screen">
+        <div class="nle-empty" id="empty">
+          <div class="big"><i data-lucide="sparkles"></i> Crea un video animado con estilo viral</div>
+          <div>1. Sube reels de referencia &nbsp;·&nbsp; 2. Escribe tu guion &nbsp;·&nbsp; 3. Genera la voz y mira la vista previa</div>
+          <button class="btn pri" id="emptyGo" style="margin-top:10px">Empezar con mi guion <i data-lucide="arrow-right"></i></button>
+        </div>
+      </div>
+      <div class="nle-trans">
+        <button class="tbtn" id="bStart" title="Ir al inicio"><i data-lucide="skip-back"></i></button>
+        <button class="tbtn" id="bBack" title="Atrás 5 s"><i data-lucide="rewind"></i></button>
+        <button class="tbtn play" id="bPlay" title="Reproducir / pausa (Espacio)"><i data-lucide="play"></i></button>
+        <button class="tbtn" id="bFwd" title="Adelante 5 s"><i data-lucide="fast-forward"></i></button>
+        <button class="tbtn" id="bEnd" title="Ir al final"><i data-lucide="skip-forward"></i></button>
+        <span class="tc" id="tc">00:00:00:00</span>
+        <span class="muted" id="tdur" style="font-size:12px">/ 00:00:00:00</span>
+        <div style="flex:1"></div>
+        <span class="muted" id="buildState" style="font-size:12px"></span>
+      </div>
+    </div>
+
+    <aside class="nle-panel">
+      <div class="nle-panel-h"><span id="panelTitle">Referencias</span><span class="muted" id="panelInfo"></span></div>
+      <div class="nle-panel-b">
+        <!-- REFERENCIAS -->
+        <div class="pane on" id="pane-ref">
+          <p class="hint" style="margin-top:0">Sube 1 a 6 reels o TikToks virales que te gusten. StudioX mide su ritmo de cortes, colores, brillo y velocidad de voz, y usa eso como <b>guía de estilo</b> (no copia su contenido).</p>
+          <div class="drop" id="refDrop"><i data-lucide="upload"></i><b>Subir videos de referencia</b>Arrastra varios a la vez o haz clic</div>
+          <label class="chk"><input type="checkbox" id="refWhisper" checked> Medir también la velocidad de la voz (Whisper)</label>
+          <div id="refJobs"></div>
+          <div id="refCards"></div>
+          <div id="styleBox"></div>
+          <p class="hint">Usa solo videos que puedas usar como inspiración. El análisis se queda en tu computadora.</p>
+        </div>
+
+        <!-- GUION -->
+        <div class="pane" id="pane-script">
+          <label>Tu guion <span class="muted">(cada párrafo o línea = una escena)</span></label>
+          <textarea id="script" style="min-height:150px" placeholder="¿Sabías que el 90% de las personas abandona sus metas?&#10;Primero: escribe tu meta cada mañana.&#10;Segundo: divide tu meta en pasos pequeños.&#10;¡Síguenos para más!"></textarea>
+          <button class="btn sec" style="width:100%;margin-top:8px" id="splitBtn"><i data-lucide="list-video"></i> Crear escenas desde el guion</button>
+          <div class="section-t">Escenas <span class="muted" id="sceneCount"></span></div>
+          <div id="sceneList"></div>
+          <p class="hint">Cada escena puede llevar una imagen o un video (se recorta y ajusta con FFmpeg). Sin imagen, StudioX crea un fondo animado.</p>
+        </div>
+
+        <!-- VOZ -->
+        <div class="pane" id="pane-voice">
+          <div class="section-t" style="margin-top:0">Voz con IA (edge-tts, gratis)</div>
+          <label>Voz</label><select id="voice"><option value="es-MX-JorgeNeural">Cargando voces…</option></select>
+          <div class="grid2">
+            <div><label>Velocidad: <b id="rateV"></b></label><input type="range" id="rate" min="-40" max="50" value="8"></div>
+            <div><label>Tono: <b id="pitchV"></b></label><input type="range" id="pitch" min="-30" max="30" value="0"></div>
+          </div>
+          <label>Pausa entre escenas: <b id="gapV"></b></label><input type="range" id="gap" min="0" max="120" value="30">
+          <button class="btn pri" style="width:100%;margin-top:12px" id="voiceBtn"><i data-lucide="audio-lines"></i> Generar voz y vista previa</button>
+          <button class="btn ghost" style="width:100%;margin-top:8px" id="noVoiceBtn"><i data-lucide="eye"></i> Vista previa sin voz</button>
+          <div id="voiceJobs"></div>
+          <div class="section-t">O usa tu propia voz</div>
+          <p class="hint" style="margin-top:0">Sube tu grabación: Whisper la transcribe y cada frase se vuelve una escena con subtítulos sincronizados.</p>
+          <div class="drop" id="myVoiceDrop"><i data-lucide="mic"></i><b>Subir mi grabación</b>MP3, WAV, M4A o un video</div>
+          <div class="grid2"><div><label>Precisión</label><select id="model"><option value="base">Rápida</option><option value="small" selected>Precisa</option></select></div>
+            <div><label>Idioma</label><select id="lang"><option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option></select></div></div>
+        </div>
+
+        <!-- ESTILO -->
+        <div class="pane" id="pane-style">
+          <div class="grid2">
+            <div><label>Animación</label><select id="visual"><option value="kinetic">Cinética (formas y palabras)</option><option value="minimal">Minimalista</option></select></div>
+            <div><label>Transición</label><select id="transition"><option value="zoom">Zoom punch</option><option value="slide">Deslizar</option><option value="wipe">Barrido</option><option value="fade">Fundido</option><option value="none">Corte directo</option></select></div>
+            <div><label>Fondo</label><input type="color" id="bg" value="#120a24"></div>
+            <div><label>Fondo 2</label><input type="color" id="bg2" value="#3b1d6e"></div>
+            <div><label>Acento</label><input type="color" id="accent" value="#ff3d6e"></div>
+            <div><label>Acento 2</label><input type="color" id="accent2" value="#7c5cff"></div>
+          </div>
+          <label>Duración de transición: <b id="trans_durV"></b></label><input type="range" id="trans_dur" min="10" max="120" value="40">
+          <label>Ritmo de animación (s por golpe): <b id="beatV"></b></label><input type="range" id="beat" min="6" max="35" value="16">
+          <label>Energía: <b id="energyV"></b></label><input type="range" id="energy" min="20" max="100" value="80">
+          <label>Oscurecer imágenes: <b id="dimV"></b></label><input type="range" id="dim" min="0" max="80" value="30">
+          <label class="chk"><input type="checkbox" id="particles" checked> Partículas</label>
+          <label class="chk"><input type="checkbox" id="progress" checked> Barra de progreso</label>
+        </div>
+
+        <!-- TEXTO -->
+        <div class="pane" id="pane-text">
+          <div id="capPanel"></div>
+          <div class="section-t">Textos fijos</div>
+          <label>Título gancho (arriba)</label><input type="text" id="hook" placeholder="Ej: 3 hábitos que cambian tu vida">
+          <div class="grid2"><div><label>Tu usuario</label><input type="text" id="handle" placeholder="@tuusuario"></div><div><label>Color del título</label><input type="color" id="hookBg" value="#ff3d6e"></div></div>
+        </div>
+
+        <!-- SONIDO -->
+        <div class="pane" id="pane-sound">
+          <div class="section-t" style="margin-top:0">Música de fondo</div>
+          <div class="drop" id="musicDrop"><i data-lucide="music"></i><b>Subir música</b>MP3, WAV, M4A… (que puedas usar)</div>
+          <div class="row" style="margin-top:8px"><span class="muted grow" id="musicName" style="font-size:12px">Sin música</span><button class="btn sm" id="musicClear">Quitar</button></div>
+          <label>Volumen de la música: <b id="musicVolV"></b></label><input type="range" id="musicVol" min="0" max="100" value="16">
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="nle-actions">
+    <span class="lbl"><i data-lucide="clapperboard"></i> Escena</span>
+    <button class="abtn" id="aPrev" title="Escena anterior"><i data-lucide="chevron-left"></i> Anterior</button>
+    <button class="abtn" id="aNext" title="Escena siguiente">Siguiente <i data-lucide="chevron-right"></i></button>
+    <button class="abtn" id="aEdit" title="Editar la escena seleccionada"><i data-lucide="pencil"></i> Editar</button>
+    <button class="abtn" id="aRebuild" title="Actualizar la vista previa"><i data-lucide="refresh-cw"></i> Actualizar vista previa</button>
+    <div class="zoom"><i data-lucide="zoom-in"></i><input type="range" id="zoom" min="4" max="240" value="40"><button class="abtn" id="aFit"><i data-lucide="maximize-2"></i> Ajustar</button></div>
+  </div>
+  <div class="nle-tl" id="tl"></div>
+  <nav class="nle-tools">
+    <button class="tool on" data-tool="ref" data-title="Referencias de estilo"><i data-lucide="target"></i> Referencias</button>
+    <button class="tool" data-tool="script" data-title="Guion y escenas"><i data-lucide="file-text"></i> Guion</button>
+    <button class="tool" data-tool="voice" data-title="Voz"><i data-lucide="mic"></i> Voz</button>
+    <button class="tool" data-tool="style" data-title="Estilo y animación"><i data-lucide="wand-sparkles"></i> Estilo</button>
+    <button class="tool" data-tool="text" data-title="Subtítulos y textos"><i data-lucide="type"></i> Texto</button>
+    <button class="tool" data-tool="sound" data-title="Música"><i data-lucide="volume-2"></i> Sonido</button>
+  </nav>
+</div>
+<script src="assets/editor.js"></script>
+<script src="assets/anim.js"></script>
+</body>
+</html>

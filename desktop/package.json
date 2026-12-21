@@ -1,0 +1,51 @@
+{
+  "name": "studiox",
+  "productName": "StudioX",
+  "version": "1.0.0",
+  "description": "StudioX: video lyric, reels, animaciones y clips virales",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "prepare-bin": "node scripts/prepare-bin.js",
+    "build-server": "node scripts/build-server.js",
+    "dist": "npm run prepare-bin && npm run build-server && electron-builder --publish never",
+    "dist:win": "npm run prepare-bin && npm run build-server && electron-builder --win --publish never",
+    "dist:mac": "npm run prepare-bin && npm run build-server && electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12",
+    "ffmpeg-static": "^5.2.0"
+  },
+  "build": {
+    "appId": "com.studiox.app",
+    "productName": "StudioX",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "splash.html", "logo.png", "build/icon.png", "package.json"],
+    "asar": true,
+    "extraResources": [
+      { "from": "..", "to": "web", "filter": ["*.html", "assets/**/*"] },
+      { "from": "../motor", "to": "motor", "filter": ["package.json", "node_modules/**/*", "!node_modules/node/**", "!node_modules/node-bin-setup/**", "!node_modules/node-*-x64/**", "!node_modules/node-*-arm64/**", "!node_modules/.bin/**"] },
+      { "from": "build/server", "to": "server" },
+      { "from": "build/bin", "to": "bin" }
+    ],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "StudioX",
+      "artifactName": "StudioX-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "icon": "build/icon.png",
+      "category": "public.app-category.video",
+      "artifactName": "StudioX-${version}-${arch}.${ext}"
+    }
+  }
+}

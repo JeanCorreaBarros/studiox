@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudioX · Video para redes</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Bebas+Neue&family=Poppins:wght@700;900&family=Anton&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/core.js"></script>
+<script>VL.requireLogin();</script>
+</head>
+<body>
+<script>VL.shell("social");</script>
+<div class="topbar">
+  <a class="brand" href="menu.html"><div class="logo">▶</div><span>Video<em>Liric</em></span></a>
+  <span class="crumb"><i data-lucide="smartphone"></i> Video para redes sociales</span>
+  <div class="spacer"></div>
+  <div class="export-box" id="exportBox"><span id="exportTxt">Grabando…</span><div class="progress" style="width:140px"><div id="exportBar"></div></div><button class="btn sm" id="cancelExport">Cancelar</button></div>
+  <select id="format" title="Formato del video"></select>
+  <button class="btn pri" id="exportBtn"><i data-lucide="download"></i> Crear video</button>
+</div>
+
+<div class="studio">
+  <aside class="side split">
+    <div class="tabs">
+      <button class="tab on" data-tab="script"><span class="n">1</span>Guion</button>
+      <button class="tab" data-tab="voice"><span class="n">2</span>Voz</button>
+      <button class="tab" data-tab="visual"><span class="n">3</span>Visual</button>
+      <button class="tab" data-tab="subs"><span class="n">4</span>Subtítulos</button>
+    </div>
+
+    <!-- 1 GUION -->
+    <div class="pane on" id="pane-script">
+      <label>Guion · cada párrafo (separado por una línea en blanco) será una escena</label>
+      <textarea id="script" style="min-height:190px" placeholder="¿Sabías que el 90% de las personas no termina sus metas?
+
+Hoy te comparto 3 hábitos que cambiaron mi vida.
+
+Primero: escribe tu meta cada mañana.
+
+Segundo: divide la meta en pasos pequeños.
+
+Tercero: celebra cada avance. ¡Sígueme para más!"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn sec grow" id="makeScenes">Crear escenas</button></div>
+      <div class="status" id="scriptStatus"></div>
+      <div class="section-t">Textos fijos</div>
+      <label>Título gancho (arriba, todo el video) — opcional</label>
+      <input type="text" id="hook" placeholder="3 hábitos que cambiarán tu vida">
+      <label>Tu usuario / marca (abajo) — opcional</label>
+      <input type="text" id="handle" placeholder="@tuusuario">
+    </div>
+
+    <!-- 2 VOZ -->
+    <div class="pane" id="pane-voice">
+      <label>Voz (IA gratis)</label>
+      <select id="voice"></select>
+      <div class="grid2">
+        <div><label>Velocidad</label><select id="rate"><option value="-20%">Lenta</option><option value="-10%">Un poco lenta</option><option value="+0%" selected>Normal</option><option value="+10%">Un poco rápida</option><option value="+20%">Rápida</option><option value="+30%">Muy rápida</option></select></div>
+        <div><label>Tono</label><select id="pitch"><option value="-10Hz">Más grave</option><option value="+0Hz" selected>Normal</option><option value="+10Hz">Más agudo</option></select></div>
+      </div>
+      <label>Pausa entre escenas: <b id="gapV"></b></label><input type="range" id="gap" min="0" max="15" value="4">
+      <div class="row" style="margin-top:12px">
+        <button class="btn grow" id="testVoice"><i data-lucide="volume-2"></i> Probar voz</button>
+        <button class="btn pri grow" id="genVoice"><i data-lucide="audio-lines"></i> Generar voz</button>
+      </div>
+      <button class="btn ghost" style="width:100%;margin-top:8px" id="noVoice">Crear sin voz (solo texto y música)</button>
+      <div class="status" id="voiceStatus"></div>
+      <div class="section-t">Música de fondo</div>
+      <input type="file" id="musicFile" accept="audio/*">
+      <div class="row" style="margin-top:6px"><button class="btn sm" id="musicClear">Quitar música</button><span class="muted" id="musicName" style="font-size:12px"></span></div>
+      <label>Volumen de la música: <b id="musicVolV"></b></label><input type="range" id="musicVol" min="0" max="100" value="18">
+      <p class="hint">Las voces usan el servicio gratuito de Microsoft Edge (necesita internet). Tus textos se envían a ese servicio para convertirlos en audio.</p>
+    </div>
+
+    <!-- 3 VISUAL -->
+    <div class="pane" id="pane-visual">
+      <label>Fondo general (para escenas sin imagen propia)</label>
+      <input type="file" id="bgFile" accept="image/*,video/*">
+      <div class="row" style="margin-top:6px"><button class="btn sm" id="bgClear">Quitar fondo</button><span class="muted" id="bgName" style="font-size:12px"></span></div>
+      <div class="grid2">
+        <div><label>Degradado color 1</label><input type="color" id="bg1" value="#0f172a"></div>
+        <div><label>Degradado color 2</label><input type="color" id="bg2" value="#7c5cff"></div>
+      </div>
+      <label>Oscurecer fondo: <b id="dimV"></b></label><input type="range" id="dim" min="0" max="90" value="35">
+      <div class="section-t">Animación</div>
+      <div class="grid2">
+        <div><label>Transición entre escenas</label><select id="trans"><option value="fade">Fundido</option><option value="slide">Deslizar</option><option value="zoom">Zoom</option><option value="blur">Desenfoque</option><option value="none">Corte directo</option></select></div>
+        <div><label>Duración: <b id="transDurV"></b></label><input type="range" id="transDur" min="2" max="15" value="6"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="kenburns" checked> Movimiento de cámara en imágenes (Ken Burns)</label>
+      <label class="chk"><input type="checkbox" id="particles" checked> Partículas flotando</label>
+      <label class="chk"><input type="checkbox" id="progress" checked> Barra de progreso abajo</label>
+      <div class="section-t">Exportación</div>
+      <label>Calidad</label><select id="quality"><option value="16000000">Alta (16 Mbps)</option><option value="10000000" selected>Normal (10 Mbps)</option><option value="6000000">Ligera (6 Mbps)</option></select>
+    </div>
+
+    <!-- 4 SUBTÍTULOS -->
+    <div class="pane" id="pane-subs">
+      <div class="grid2">
+        <div><label>Estilo</label><select id="capStyle"><option value="tiktok">TikTok (palabra resaltada)</option><option value="box">Caja en la palabra</option><option value="phrase">Frase completa</option><option value="none">Sin subtítulos</option></select></div>
+        <div><label>Palabras a la vez</label><select id="chunk"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="6">6</option></select></div>
+        <div><label>Fuente</label><select id="capFont"><option value="900 {s}px Montserrat">Montserrat Black</option><option value="900 {s}px Poppins">Poppins Black</option><option value="400 {s}px Anton">Anton</option><option value="400 {s}px 'Bebas Neue'">Bebas Neue</option><option value="400 {s}px 'Permanent Marker'">Permanent Marker</option></select></div>
+        <div><label>Posición</label><select id="capPos"><option value="center">Centro</option><option value="lower">Abajo</option><option value="upper">Arriba</option></select></div>
+        <div><label>Color del texto</label><input type="color" id="capColor" value="#ffffff"></div>
+        <div><label>Color resaltado</label><input type="color" id="capHl" value="#ffe14d"></div>
+        <div><label>Color de la caja</label><input type="color" id="capBox" value="#ff3d6e"></div>
+        <div><label>Color del título gancho</label><input type="color" id="hookBg" value="#ff3d6e"></div>
+      </div>
+      <label>Tamaño: <b id="capSizeV"></b></label><input type="range" id="capSize" min="40" max="150" value="86">
+      <label class="chk"><input type="checkbox" id="capUpper" checked> MAYÚSCULAS</label>
+      <label class="chk"><input type="checkbox" id="capStroke" checked> Borde negro (se lee sobre cualquier fondo)</label>
+    </div>
+
+    <div class="tl-head">
+      <h3>Escenas</h3>
+      <span class="muted" id="sceneInfo" style="font-size:12px"></span>
+    </div>
+    <div class="tl-list" id="scenes"><div class="empty">Escribe tu guion y pulsa <b>Crear escenas</b>.</div></div>
+  </aside>
+
+  <section class="main">
+    <div class="preview"><canvas id="cv" width="1080" height="1920"></canvas></div>
+    <div class="dock">
+      <div class="banner" id="staleBanner">Cambiaste el texto de las escenas. Vuelve a pulsar <b>Generar voz</b> (pestaña 2) para actualizar el audio.</div>
+      <div class="transport">
+        <button class="play" id="playBtn" title="Reproducir / pausa (Espacio)"><i data-lucide="play"></i></button>
+        <canvas class="strip" id="strip" title="Haz clic para saltar a ese momento"></canvas>
+        <span class="time" id="timeLbl">0:00 / 0:00</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<audio id="narr" preload="auto"></audio>
+<audio id="music" preload="auto" loop></audio>
+<script src="assets/social.js"></script>
+</body>
+</html>

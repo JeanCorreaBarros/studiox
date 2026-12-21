@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudioX · Video Lyric</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800&family=Bebas+Neue&family=Pacifico&family=Playfair+Display:wght@700&family=Poppins:wght@600;800&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/core.js"></script>
+<script>VL.requireLogin();</script>
+</head>
+<body>
+<script>VL.shell("lyric");</script>
+<div class="topbar">
+  <a class="brand" href="menu.html"><div class="logo">▶</div><span>Video<em>Liric</em></span></a>
+  <span class="crumb"><i data-lucide="music-4"></i> Video Lyric</span>
+  <div class="spacer"></div>
+  <div class="export-box" id="exportBox"><span id="exportTxt">Grabando…</span><div class="progress" style="width:140px"><div id="exportBar"></div></div><button class="btn sm" id="cancelExport">Cancelar</button></div>
+  <select id="format" title="Formato del video"></select>
+  <button class="btn pri" id="exportBtn"><i data-lucide="download"></i> Crear video</button>
+</div>
+
+<div class="studio">
+  <!-- ============ IZQUIERDA: ajustes + línea de tiempo ============ -->
+  <aside class="side split">
+    <div class="tabs">
+      <button class="tab on" data-tab="music"><span class="n">1</span>Música</button>
+      <button class="tab" data-tab="lyrics"><span class="n">2</span>Letra</button>
+      <button class="tab" data-tab="bg"><span class="n">3</span>Fondo</button>
+      <button class="tab" data-tab="style"><span class="n">4</span>Estilo</button>
+    </div>
+
+    <div class="pane on" id="pane-music">
+      <label>Subir archivo de audio (MP3, WAV, M4A…)</label>
+      <input type="file" id="audioFile" accept="audio/*,video/*">
+      <label>…o pegar un link de YouTube</label>
+      <div class="row"><input class="grow" type="url" id="ytUrl" placeholder="https://www.youtube.com/watch?v=..."><button class="btn" id="ytBtn">Cargar</button></div>
+      <div class="status" id="audioStatus"></div>
+      <div class="grid2">
+        <div><label>Título de la canción</label><input type="text" id="title" placeholder="Mi canción"></div>
+        <div><label>Artista</label><input type="text" id="artist" placeholder="Artista"></div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-lyrics">
+      <label>Subir archivo de letra (.txt o .lrc)</label>
+      <input type="file" id="lyricsFile" accept=".txt,.lrc,text/plain">
+      <label>…o escribirla (una línea por renglón · acepta LRC <code>[00:12.50] texto</code>)</label>
+      <textarea id="lyricsText" placeholder="Escribe o pega la letra aquí..."></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn sec grow" id="applyLyrics">Usar esta letra</button><button class="btn pri grow" id="syncBtn2"><i data-lucide="timer"></i> Sincronizar</button></div>
+      <div class="status" id="lyricsStatus"></div>
+      <p class="hint">Sincronizar: suena la canción y tocas <kbd>Espacio</kbd> cuando empieza cada línea. <kbd>Retroceso</kbd> deshace, <kbd>Esc</kbd> termina.</p>
+    </div>
+
+    <div class="pane" id="pane-bg">
+      <label>Imagen o video de fondo</label>
+      <input type="file" id="bgFile" accept="image/*,video/*">
+      <div class="row" style="margin-top:8px"><button class="btn sm" id="bgClear">Quitar fondo (usar degradado)</button><span class="muted" id="bgName" style="font-size:12px"></span></div>
+      <div class="grid2">
+        <div><label>Degradado color 1</label><input type="color" id="bg1" value="#1a0b2e"></div>
+        <div><label>Degradado color 2</label><input type="color" id="bg2" value="#ff3d6e"></div>
+      </div>
+      <label>Oscurecer fondo: <b id="dimV"></b></label><input type="range" id="dim" min="0" max="90" value="40">
+      <label>Desenfoque: <b id="blurV"></b></label><input type="range" id="blur" min="0" max="30" value="0">
+      <label class="chk"><input type="checkbox" id="kenburns" checked> Zoom lento en la imagen</label>
+      <label class="chk"><input type="checkbox" id="particles"> Partículas flotando</label>
+    </div>
+
+    <div class="pane" id="pane-style">
+      <div class="section-t">Texto</div>
+      <div class="grid2">
+        <div><label>Fuente</label><select id="font">
+          <option value="800 {s}px Montserrat">Montserrat</option><option value="800 {s}px Poppins">Poppins</option>
+          <option value="400 {s}px 'Bebas Neue'">Bebas Neue</option><option value="700 {s}px 'Playfair Display'">Playfair Display</option>
+          <option value="400 {s}px Pacifico">Pacifico</option><option value="400 {s}px 'Permanent Marker'">Permanent Marker</option>
+          <option value="700 {s}px 'Segoe UI'">Segoe UI</option></select></div>
+        <div><label>Mayúsculas</label><select id="case"><option value="none">Normal</option><option value="upper">MAYÚSCULAS</option></select></div>
+        <div><label>Color del texto</label><input type="color" id="color" value="#ffffff"></div>
+        <div><label>Color de acento</label><input type="color" id="hl" value="#ffd23f"></div>
+        <div><label>Posición</label><select id="pos"><option value="center">Centro</option><option value="bottom">Abajo</option><option value="top">Arriba</option></select></div>
+      </div>
+      <label>Tamaño: <b id="sizeV"></b></label><input type="range" id="size" min="40" max="160" value="84">
+      <div class="section-t">Animación y transiciones</div>
+      <div class="grid2">
+        <div><label>Entrada de cada línea</label><select id="anim">
+          <option value="slide">Deslizar suave</option><option value="fade">Fundido</option><option value="zoom">Zoom suave</option>
+          <option value="blur">Desenfoque a nítido</option><option value="type">Máquina de escribir</option><option value="words">Palabra por palabra</option></select></div>
+        <div><label>Duración transición: <b id="transV"></b></label><input type="range" id="trans" min="2" max="20" value="8"></div>
+      </div>
+      <div class="section-t">Extras</div>
+      <label class="chk"><input type="checkbox" id="karaoke"> Efecto karaoke (relleno de color)</label>
+      <label class="chk"><input type="checkbox" id="showNext" checked> Mostrar la siguiente línea</label>
+      <label class="chk"><input type="checkbox" id="shadow" checked> Sombra en el texto</label>
+      <label class="chk"><input type="checkbox" id="showTitle" checked> Título y artista al inicio</label>
+      <label class="chk"><input type="checkbox" id="corner" checked> Título pequeño en la esquina</label>
+      <label class="chk"><input type="checkbox" id="viz" checked> Visualizador de audio</label>
+      <div class="section-t">Exportación</div>
+      <label>Calidad</label><select id="quality"><option value="16000000">Alta (16 Mbps)</option><option value="10000000" selected>Normal (10 Mbps)</option><option value="6000000">Ligera (6 Mbps)</option></select>
+    </div>
+
+    <div class="tl-head">
+      <h3>Línea de tiempo</h3>
+      <button class="btn sec sm" id="syncBtn" title="Tocar Espacio en cada línea"><i data-lucide="timer"></i> Sincronizar</button>
+      <button class="btn pri sm" id="whisperBtn" title="Whisper escucha la canción y pone los tiempos solo"><i data-lucide="wand-sparkles"></i> Whisper</button>
+      <button class="btn sm" id="autoBtn" title="Repartir los tiempos de forma pareja">Auto</button>
+      <button class="btn sm icon" id="shiftMinus" title="Adelantar todo 0.2 s"><i data-lucide="minus"></i></button>
+      <button class="btn sm icon" id="shiftPlus" title="Atrasar todo 0.2 s"><i data-lucide="plus"></i></button>
+      <button class="btn sm" id="lrcBtn" title="Guardar la letra sincronizada"><i data-lucide="file-down"></i> .lrc</button>
+    </div>
+    <div class="muted" id="whisperStatus" style="font-size:12px;padding:0 14px"></div>
+    <div class="tl-list" id="lines"><div class="empty">Aún no hay letra. Agrégala en la pestaña <b>2 · Letra</b>.</div></div>
+  </aside>
+
+  <!-- ============ DERECHA: vista previa ============ -->
+  <section class="main">
+    <div class="preview"><canvas id="cv" width="1920" height="1080"></canvas></div>
+    <div class="dock">
+      <div class="banner" id="syncBanner">Sincronizando: toca <kbd>Espacio</kbd> cuando empiece cada línea · <kbd>Retroceso</kbd> deshace · <kbd>Esc</kbd> termina<span class="big" id="syncNext"></span></div>
+      <div class="transport">
+        <button class="play" id="playBtn" title="Reproducir / pausa (Espacio)"><i data-lucide="play"></i></button>
+        <canvas class="strip" id="strip" title="Haz clic para saltar a ese momento"></canvas>
+        <span class="time" id="timeLbl">0:00 / 0:00</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<audio id="audio" preload="auto"></audio>
+<script src="assets/lyric.js"></script>
+</body>
+</html>

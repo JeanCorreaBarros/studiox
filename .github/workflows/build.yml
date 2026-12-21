@@ -16,9 +16,9 @@ jobs:
         include:
           - os: windows-latest
             target: --win
-          - os: macos-14          # Mac con Apple Silicon (M1, M2, M3…)
+          - os: macos-15          # Mac con Apple Silicon (M1, M2, M3…)
             target: --mac --arm64
-          - os: macos-13          # Mac con Intel
+          - os: macos-15-intel          # Mac con Intel
             target: --mac --x64
     runs-on: ${{ matrix.os }}
     steps:
